@@ -449,6 +449,33 @@ docker run --rm --network host -e ROS_DOMAIN_ID=0 -e DISPLAY=$DISPLAY -v /tmp/.X
 
 The setup is now fully through containers, the container is editable in the repo (Dockerfile + entry in edge-compute/), topics are the standard realsense ones (published by the official realsense2_camera node), verifiable with ros2 (ssh+exec or host), and live streams are available on the main via the web viewer (or native ROS tools). The first build on the 3B is the main step (source of realsense-ros); after that the systemd service (installed by the setup script) or manual compose will keep the topics flowing on boot.
 
+### Easy Start Scripts (Recommended for Daily Use)
+
+Instead of typing the raw `docker compose` and `ros2 topic` commands every time, use the provided start scripts:
+
+**On an Edge Pi (after the initial `FYN-X_Edge_Setup.sh`):**
+```bash
+cd ~/fynx-edge
+./start_edge.sh                 # Start (or ensure running) + full health check
+./start_edge.sh --verify-only   # Just verify topics + web server + camera
+./start_edge.sh --restart       # Force a clean restart of the container
+```
+
+The script on the Pi will print the exact live view URLs for your main computer and exit non-zero if something is wrong.
+
+**On the Main Compute Unit:**
+```bash
+./start_main.sh                 # Check both edges + host ROS visibility + print all viewer links
+./start_main.sh --start-edges   # Also try to remotely kick the containers on the Pis
+./start_main.sh --verify-only   # Pure checks (very fast)
+```
+
+These scripts live in the repo:
+- `edge-compute/start_edge.sh`  (scp or copy to each Pi's `~/fynx-edge/`)
+- `start_main.sh`               (run from the root of the Project-FYN-X checkout on your main machine)
+
+They are the easiest way to get going and to confirm "all steps have been satisfied" for the camera pipeline.
+
 See also the edge-compute/ docs for related TTS/network ROS2, and main/docs/development/ for overall segmentation and agent guidelines.
 
 For the old generic camera path (non-realsense), the script still supports it for backward compat.

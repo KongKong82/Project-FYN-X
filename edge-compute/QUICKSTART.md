@@ -17,6 +17,31 @@ chmod +x setup_raspberry_pi.sh
 python3 network_tts_receiver.py
 ```
 
+## RealSense Camera on Edge (New & Recommended)
+
+After running `FYN-X_Edge_Setup.sh` (or manually placing the files in `~/fynx-edge/`), use the dedicated camera start script:
+
+```bash
+# On the Pi (copy it over once if needed)
+scp edge-compute/start_edge.sh kong@192.168.67.112:~/fynx-edge/start_edge.sh
+ssh kong@192.168.67.112 "chmod +x ~/fynx-edge/start_edge.sh"
+
+# Then on the Pi:
+cd ~/fynx-edge
+./start_edge.sh                 # Start container + full verification
+./start_edge.sh --verify-only   # Just check that everything is healthy
+./start_edge.sh --restart       # Force restart the camera container
+```
+
+This script:
+- Verifies the RealSense camera is plugged in
+- Starts (or restarts) the Docker container with the realsense node + web server
+- Checks that the standard topics (`/camera/color/image_raw`, aligned depth, etc.) are publishing
+- Verifies the web video server is live
+- Prints the exact browser URLs you should open on the **main computer**
+
+See `main/docs/setup/CAMERA_SETUP.md` for the full list of verification commands and live view links.
+
 ### On Main Computer:
 ```bash
 # 1. Edit FYNX_run.py configuration:
@@ -34,6 +59,7 @@ python FYNX_run.py --network
 | `network_tts_receiver.py` | TCP socket receiver (no ROS2 required) |
 | `ros2_tts_node.py` | ROS2 subscriber node (for robotics) |
 | `setup_raspberry_pi.sh` | Automated setup script for Pi |
+| **`start_edge.sh`** | **New: RealSense camera start + verification (the easy button for cameras)** |
 
 ## Command Line Options
 

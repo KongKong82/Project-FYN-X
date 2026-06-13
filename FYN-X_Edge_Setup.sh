@@ -406,3 +406,16 @@ if [[ "$CAM_KNOWN" == false ]]; then
     echo -e "  then restart with: ${CYAN}cd $PROJECT_DIR && docker compose restart${NC}"
     echo ""
 fi
+
+# ── Convenience start + verify script ────────────────────────────────────────
+info "Installing easy start/verify script into $PROJECT_DIR ..."
+curl -fsSL https://raw.githubusercontent.com/KongKong82/Project-FYN-X/main/edge-compute/start_edge.sh -o "$PROJECT_DIR/start_edge.sh" 2>/dev/null || \
+  cp edge-compute/start_edge.sh "$PROJECT_DIR/start_edge.sh" 2>/dev/null || true
+
+if [[ -f "$PROJECT_DIR/start_edge.sh" ]]; then
+  chmod +x "$PROJECT_DIR/start_edge.sh"
+  success "start_edge.sh installed — run: cd $PROJECT_DIR && ./start_edge.sh"
+else
+  warn "Could not install start_edge.sh automatically. You can copy it manually later:"
+  echo "    scp edge-compute/start_edge.sh $USER@$(hostname):$PROJECT_DIR/"
+fi

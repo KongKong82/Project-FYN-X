@@ -60,6 +60,14 @@ if echo "$PI_MODEL" | grep -qi "zero 2"; then
     warning "Pi Zero 2W detected — will apply low-memory camera settings"
 fi
 
+# ── Realsense detection (for RealSense cameras plugged into the Pis) ─────────
+# VID 8086 = Intel (D415, L515, etc.)
+IS_REALSENSE=false
+if lsusb | grep -qi "8086:" ; then
+    IS_REALSENSE=true
+    info "RealSense camera detected (will use realsense-ros node for full ROS topics + web viewer)"
+fi
+
 # ── Step 1: System update ─────────────────────────────────────────────────────
 info "Updating package lists..."
 sudo apt-get update -qq
@@ -146,6 +154,8 @@ success "Docker service enabled"
 #
 # Zero 2W overrides width/height/fps to lighter values automatically.
 #
+# Realsense (8086 VID) triggers special container (realsense-ros node for full ROS topics).
+#
 # To add a new camera:
 #   1. Run `lsusb` and find the idVendor and idProduct for your camera
 #   2. Add a new block below following the same pattern
@@ -214,16 +224,55 @@ else
     warning "Camera not in known list — fallback config applied (640x480 @ 15fps)"
 fi
 
+if [[ "$IS_REALSENSE" == true ]]; then
+    success "RealSense camera detected (VID 8086) — will use dedicated realsense-ros container for full ROS topics + web live view"
+fi
+
 # ── Step 9: Create project directory and write config ────────────────────────
 info "Creating project directory at $PROJECT_DIR..."
 mkdir -p "$PROJECT_DIR/config"
 
-AUDIO_DEVICE=-1
-if [[ "$CAM_AUDIO" == false ]]; then
-    AUDIO_DEVICE=-2   # -2 = skip audio entirely (handled in node)
-fi
+if [[ "$IS_REALSENSE" == true ]]; then
+    # For realsense: fetch the Dockerfile and entrypoint from the repo (so the container is editable in the project)
+    # The setup will build locally (arm64 friendly). This replaces the old generic camera_publisher.
+    info "Fetching RealSense Dockerfile and entrypoint from repo (for editable container)..."
+    curl -fsSL https://raw.githubusercontent.com/KongKong82/Project-FYN-X/main/edge-compute/Dockerfile -o "$PROJECT_DIR/Dockerfile" || error "Failed to fetch Dockerfile for realsense"
+    curl -fsSL https://raw.githubusercontent.com/KongKong82/Project-FYN-X/main/edge-compute/realsense_entrypoint.sh -o "$PROJECT_DIR/realsense_entrypoint.sh" || error "Failed to fetch entrypoint"
+    chmod +x "$PROJECT_DIR/realsense_entrypoint.sh"
 
-cat > "$PROJECT_DIR/config/camera_params.yaml" <<EOF
+    info "Building realsense image locally (fyn-x_edge:realsense). This may take time on first run (especially on 3B)..."
+    # Build in the PROJECT_DIR (context has the Dockerfile + entry)
+    (cd "$PROJECT_DIR" && docker build -t fyn-x_edge:realsense .) || error "Realsense image build failed"
+
+    DOCKERHUB_IMAGE="fyn-x_edge:realsense"
+
+    # Write realsense compose (usb for realsense, no or minimal video0/snd, env for profile/ROS, no custom camera_audio volume)
+    # The entrypoint in the image handles the launch with REALSENSE_PROFILE (reuses CAM_ vars from model detection).
+    cat > "$PROJECT_DIR/docker-compose.yml" <<EOF
+services:
+  fynx_edge:
+    image: ${DOCKERHUB_IMAGE}
+    network_mode: host
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    cap_add:
+      - SYS_NICE
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID}
+      - REALSENSE_PROFILE=${CAM_WIDTH},${CAM_HEIGHT},${CAM_FPS}
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+EOF
+    success "Realsense docker-compose.yml written (profile ${CAM_WIDTH}x${CAM_HEIGHT}@${CAM_FPS} for this Pi model)"
+
+else
+    # Original (generic UVC + optional audio) path for backward compat
+    AUDIO_DEVICE=-1
+    if [[ "$CAM_AUDIO" == false ]]; then
+        AUDIO_DEVICE=-2   # -2 = skip audio entirely (handled in node)
+    fi
+
+    cat > "$PROJECT_DIR/config/camera_params.yaml" <<EOF
 camera_audio_publisher:
   ros__parameters:
     device_index: 0
@@ -234,10 +283,10 @@ camera_audio_publisher:
     publish_compressed: true
     audio_device: ${AUDIO_DEVICE}
 EOF
-success "Camera config written (${CAM_WIDTH}x${CAM_HEIGHT} @ ${CAM_FPS}fps)"
+    success "Camera config written (${CAM_WIDTH}x${CAM_HEIGHT} @ ${CAM_FPS}fps)"
 
-# Write docker-compose.yml
-cat > "$PROJECT_DIR/docker-compose.yml" <<EOF
+    # Write docker-compose.yml (original generic camera publisher)
+    cat > "$PROJECT_DIR/docker-compose.yml" <<EOF
 services:
   fynx_edge:
     image: ${DOCKERHUB_IMAGE}
@@ -257,18 +306,23 @@ services:
       - ./config:/ros2_ws/install/camera_publisher/share/camera_publisher/config:ro
     restart: unless-stopped
 EOF
-success "docker-compose.yml written"
-
-# ── Step 10: Pull the Docker image ───────────────────────────────────────────
-info "Pulling Docker image: $DOCKERHUB_IMAGE"
-info "This may take a few minutes on first run (~600MB)..."
-
-if docker info &>/dev/null 2>&1; then
-    docker pull "$DOCKERHUB_IMAGE"
-else
-    sg docker -c "docker pull $DOCKERHUB_IMAGE"
+    success "docker-compose.yml written"
 fi
-success "Image pulled"
+
+# ── Step 10: Pull the Docker image (or use locally built for realsense) ──────
+if [[ "$IS_REALSENSE" == true ]]; then
+    info "Using locally built realsense image: $DOCKERHUB_IMAGE"
+else
+    info "Pulling Docker image: $DOCKERHUB_IMAGE"
+    info "This may take a few minutes on first run (~600MB)..."
+
+    if docker info &>/dev/null 2>&1; then
+        docker pull "$DOCKERHUB_IMAGE"
+    else
+        sg docker -c "docker pull $DOCKERHUB_IMAGE"
+    fi
+    success "Image pulled"
+fi
 
 # ── Step 11: Install systemd service ─────────────────────────────────────────
 info "Installing systemd service..."

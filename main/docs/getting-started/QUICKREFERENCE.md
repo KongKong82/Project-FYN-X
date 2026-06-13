@@ -201,8 +201,8 @@ print(explain_extraction(text))
 fynx/
 ├── FYNX_run.py              # Main entry point
 ├── test_improvements.py     # Test suite for new features
-├── IMPROVEMENTS.md          # Detailed change documentation
-├── QUICKREFERENCE.md        # This file
+├── QUICKREFERENCE.md        # This file (see main/docs/ for the full organized structure under the main/ and edge-compute/ modules)
+# Note: Historical IMPROVEMENTS, SUMMARY*, etc. files have been consolidated into main/docs/development/history/ as part of cleanup. See the root README and module docs/AGENTS.md for the current structure.
 ├── src/
 │   ├── memory.py           # ✨ Updated: speaker_name support
 │   ├── tag_extraction.py   # ✨ Updated: sentence scoring

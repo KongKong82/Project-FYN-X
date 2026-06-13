@@ -23,7 +23,7 @@ pip install SpeechRecognition pyaudio --break-system-packages
 pip install edge-tts --break-system-packages
 ```
 
-**Note**: If PyAudio fails on Windows, see `MICROPHONE_SETUP.md` for wheel installation.
+**Note**: If PyAudio fails on Windows, see `../setup/MICROPHONE_SETUP.md` for wheel installation.
 
 ### 3. Test Everything (2 minutes)
 ```bash

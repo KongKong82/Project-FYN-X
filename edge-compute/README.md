@@ -374,6 +374,6 @@ def nod_head():
 
 ---
 
-**Need help?** Check the main DEVELOPMENT.md for the complete roadmap.
+**Need help?** See the root README.md for the module overview, or main/docs/development/ (DEVELOPMENT.md or the consolidated history) for the main compute roadmap and past work. Edge-specific info is in this folder's docs/.
 
 *"I shall speak your words most faithfully, Master."* - FYN-X

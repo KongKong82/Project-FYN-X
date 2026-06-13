@@ -53,7 +53,7 @@ pip install pyttsx3 --break-system-packages   # Offline, faster
 pip install face-recognition --break-system-packages
 ```
 
-**Note**: On Windows, if this fails see [CAMERA_SETUP.md](CAMERA_SETUP.md) for pre-built wheels.
+**Note**: On Windows, if this fails see [CAMERA_SETUP.md](../setup/CAMERA_SETUP.md) for pre-built wheels.
 
 ### Step 4: Test Everything
 
@@ -90,7 +90,7 @@ python FYNX_run.py --tts
 - FYN-X speaks responses
 - Good for testing voice quality
 
-**Note**: TTS integration requires updating FYNX_run.py (see TTS_INTEGRATION.md)
+**Note**: TTS integration requires updating FYNX_run.py (see ../setup/TTS_INTEGRATION.md)
 
 ### Mode 3: Voice Input (Speak to FYN-X)
 
@@ -102,7 +102,7 @@ python FYNX_run.py --voice
 - FYN-X responds with text
 - Press [S] to speak, [T] to type
 
-**Note**: Voice integration requires updating FYNX_run.py (see MICROPHONE_SETUP.md)
+**Note**: Voice integration requires updating FYNX_run.py (see ../setup/MICROPHONE_SETUP.md)
 
 ### Mode 4: Full Voice Conversation
 
@@ -125,7 +125,7 @@ python FYNX_run.py --camera
 - Automatically sets your name
 - No need to introduce yourself
 
-**Note**: Camera integration requires updating FYNX_run.py (see CAMERA_SETUP.md)
+**Note**: Camera integration requires updating FYNX_run.py (see ../setup/CAMERA_SETUP.md)
 
 ### Mode 6: Everything Enabled
 
@@ -323,7 +323,7 @@ camera = Camera(camera_id=1)  # If camera 0 doesn't work
 
 **"PyAudio installation failed"**
 
-See [MICROPHONE_SETUP.md](MICROPHONE_SETUP.md) for Windows wheel installation.
+See [MICROPHONE_SETUP.md](../setup/MICROPHONE_SETUP.md) for Windows wheel installation.
 
 **"No speech detected"**
 
@@ -433,7 +433,7 @@ Edge Device (Raspberry Pi)
 
 4. **Organize files** (optional):
    ```bash
-   python reorganize_directories.py
+   # Documentation cleanup was performed manually (reorganize script not part of main branch; see git history and main/docs/development/AGENTS.md).
    ```
 
 5. **Report issues**: Test everything and note what works/doesn't

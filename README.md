@@ -38,7 +38,13 @@ Other files at the root (if present) are high-level or shared (e.g., top-level s
 
 4. For **edge deployment** (Raspberry Pi, ROS2, etc.), see the `edge-compute/` folder and its contained documentation.
 
-See the `main/docs/` folder (especially `main/docs/development/`) for detailed guides, history, and agent instructions. See `edge-compute/docs/` for edge-specific information.
+**RealSense cameras on the edge (current):**  
+The Pis use Docker containers to publish standard ROS2 topics from plugged-in RealSense cameras (D415 / L515).  
+- Full instructions, verification commands, live browser streams, and troubleshooting: `main/docs/setup/CAMERA_SETUP.md`  
+- Easy one-command start + health check on a Pi: `cd ~/fynx-edge && ./start_edge.sh` (installed automatically by `FYN-X_Edge_Setup.sh`)  
+- From the main computer: run `./start_main.sh` (or `--start-edges`) for cross-edge verification + all viewer URLs.
+
+See the `main/docs/` folder (especially `main/docs/development/`) for detailed guides, history, and agent instructions. See `edge-compute/` (README.md + QUICKSTART.md) for edge-specific information.
 
 ## 💬 Usage (Core Memory System)
 
